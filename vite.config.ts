@@ -15,4 +15,12 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    // Keep TanStack devtools out of production SSR bundles. The Lovable preset injects
+    // devtools for preview/development; this guard prevents its EventClient/setInterval
+    // code from being evaluated by the Cloudflare Worker global scope.
+    define: {
+      "import.meta.env.DEV": JSON.stringify(process.env.NODE_ENV !== "production"),
+    },
+  },
 });
