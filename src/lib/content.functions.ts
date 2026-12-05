@@ -65,3 +65,20 @@ export const listPublishedCertifications = createServerFn({ method: "GET" }).han
   if (error) throw new Error("Impossible de charger les certifications.");
   return data;
 });
+export const listPublicPosts = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await publicClient().from("blog_posts")
+    .select("id,slug,title,summary,cover_url,cover_alt,category,tags,reading_time,content,published_at,created_at,updated_at")
+    .eq("status", "published").order("published_at", { ascending: false });
+  if (error) throw new Error("Impossible de charger les articles.");
+  return data;
+});
+
+export const getPublicPost = createServerFn({ method: "GET" })
+  .inputValidator((input: { slug: string }) => ({ slug: String(input.slug).slice(0, 120) }))
+  .handler(async ({ data }) => {
+    const { data: post, error } = await publicClient().from("blog_posts")
+      .select("id,slug,title,summary,cover_url,cover_alt,category,tags,reading_time,content,published_at,created_at,updated_at")
+      .eq("status", "published").eq("slug", data.slug).maybeSingle();
+    if (error) throw new Error("Impossible de charger cet article.");
+    return post;
+  });

@@ -105,28 +105,28 @@ export function ProjectEditor({
 
     const norm = normalizeProjectContent(row.content);
     const anyRow = row as Record<string, unknown>;
-    const resolvedTag = (anyRow.category as string) || (anyRow.tag as string) || (isBlog ? "Technologie" : "Projet personnel");
-    const resolvedCover = (anyRow.cover_url as string) || (anyRow.image_url as string) || "";
-    const resolvedCoverAlt = (anyRow.cover_alt as string) || (anyRow.image_alt as string) || "";
-    const resolvedTags = Array.isArray(anyRow.tags)
-      ? (anyRow.tags as string[])
-      : Array.isArray(anyRow.technologies)
-      ? (anyRow.technologies as string[])
+    const resolvedTag = (anyRow["category"] as string) || (anyRow["tag"] as string) || (isBlog ? "Technologie" : "Projet personnel");
+    const resolvedCover = (anyRow["cover_url"] as string) || (anyRow["image_url"] as string) || "";
+    const resolvedCoverAlt = (anyRow["cover_alt"] as string) || (anyRow["image_alt"] as string) || "";
+    const resolvedTags = Array.isArray(anyRow["tags"])
+      ? (anyRow["tags"] as string[])
+      : Array.isArray(anyRow["technologies"])
+      ? (anyRow["technologies"] as string[])
       : [];
 
     return {
-      title: (anyRow.title as string) ?? "",
-      slug: (anyRow.slug as string) ?? "",
+      title: (anyRow["title"] as string) ?? "",
+      slug: (anyRow["slug"] as string) ?? "",
       tag: resolvedTag,
-      intro: (anyRow.intro as string) ?? "",
-      summary: (anyRow.summary as string) ?? (anyRow.seo_description as string) ?? "",
+      intro: (anyRow["intro"] as string) ?? "",
+      summary: (anyRow["summary"] as string) ?? (anyRow["seo_description"] as string) ?? "",
       image_url: resolvedCover,
       image_alt: resolvedCoverAlt,
       technologies: resolvedTags,
-      external_url: (anyRow.external_url as string) ?? "",
+      external_url: (anyRow["external_url"] as string) ?? "",
       github_url: norm.github_url || "",
-      seo_title: (anyRow.seo_title as string) || norm.seo_title || "",
-      seo_description: (anyRow.seo_description as string) || norm.seo_description || "",
+      seo_title: (anyRow["seo_title"] as string) || norm.seo_title || "",
+      seo_description: (anyRow["seo_description"] as string) || norm.seo_description || "",
       status: (row.status === "published" ? "published" : "draft") as "draft" | "published",
       featured: Boolean(row.featured),
       gallery: norm.gallery || [],
@@ -245,7 +245,7 @@ export function ProjectEditor({
     } else if (nextMode === "wysiwyg" && editorInstance) {
       // De HTML vers Rédiger : on injecte le HTML édité dans Tiptap qui est toujours monté
       try {
-        editorInstance.commands.setContent(htmlContent, false);
+        editorInstance.commands.setContent(htmlContent, { emitUpdate: false });
       } catch (err) {
         console.error("Erreur injection HTML vers Tiptap:", err);
       }
@@ -299,15 +299,15 @@ export function ProjectEditor({
         version: 2,
         html: currentHtml,
         gallery: settings.gallery,
-        github_url: settings.github_url.trim() || undefined,
-        seo_title: settings.seo_title.trim() || undefined,
-        seo_description: settings.seo_description.trim() || undefined,
+        ...(settings.github_url.trim() ? { github_url: settings.github_url.trim() } : {}),
+        ...(settings.seo_title.trim() ? { seo_title: settings.seo_title.trim() } : {}),
+        ...(settings.seo_description.trim() ? { seo_description: settings.seo_description.trim() } : {}),
       };
 
       // Extraction automatique de la première image du projet si aucune image spécifique n'est choisie
       let resolvedCover = settings.image_url.trim();
       if (!resolvedCover && availableProjectImages.length > 0) {
-        resolvedCover = availableProjectImages[0];
+        resolvedCover = availableProjectImages[0] || "";
       }
 
       // Résumé automatique dérivé du SEO ou du texte de l'article si vide
@@ -376,7 +376,7 @@ export function ProjectEditor({
         }
 
         if (opts.forceStatus) {
-          setSettings((prev) => ({ ...prev, status: opts.forceStatus! }));
+          setSettings((prev) => ({ ...prev, status: finalStatus }));
         }
 
         setDirty(false);
@@ -398,8 +398,7 @@ export function ProjectEditor({
         if (!id && res.data?.id) {
           setId(res.data.id);
           if (!asModal) {
-            const redirectPath = isBlog ? "/admin/blog/$id" : "/admin/projets/$id";
-            navigate({ to: redirectPath as any, params: { id: res.data.id }, replace: true });
+            navigate({ to: isBlog ? "/admin/blog/$id" : "/admin/projets/$id", params: { id: String(res.data.id) }, replace: true });
           }
         }
 
@@ -442,6 +441,7 @@ export function ProjectEditor({
   const blocker = useBlocker({
     shouldBlockFn: () => !asModal && dirty,
     enableBeforeUnload: () => !asModal && dirty,
+    withResolver: true,
   });
 
   // Quand le routeur tente de bloquer la navigation, on affiche notre dialog custom
@@ -789,7 +789,7 @@ export function ProjectEditor({
         onInsert={handleInsertMedia}
         existingMedia={[
           ...(settings.image_url ? [{ url: settings.image_url, alt: settings.image_alt }] : []),
-          ...settings.gallery.map((g) => ({ url: g.url, alt: g.alt })),
+          ...settings.gallery.map((g) => ({ url: g.url, alt: g.alt || "" })),
         ]}
       />
 
@@ -849,11 +849,11 @@ export function ProjectEditor({
           const { html: convertedHtml } = legacyBlocksToHtml(blocks);
           if (opts?.replace) {
             setHtmlContent(convertedHtml);
-            if (editorInstance) editorInstance.commands.setContent(convertedHtml, false);
+            if (editorInstance) editorInstance.commands.setContent(convertedHtml, { emitUpdate: false });
           } else {
             const combined = htmlContent + "\n" + convertedHtml;
             setHtmlContent(combined);
-            if (editorInstance) editorInstance.commands.setContent(combined, false);
+            if (editorInstance) editorInstance.commands.setContent(combined, { emitUpdate: false });
           }
           setDirty(true);
         }}
@@ -862,7 +862,7 @@ export function ProjectEditor({
           const { html: convertedHtml } = legacyBlocksToHtml(richBlocks);
           const combined = htmlContent ? `${htmlContent}\n${convertedHtml}` : convertedHtml;
           setHtmlContent(combined);
-          if (editorInstance) editorInstance.commands.setContent(combined, false);
+          if (editorInstance) editorInstance.commands.setContent(combined, { emitUpdate: false });
           setDirty(true);
         }}
         onApplySeo={(seoTitle, seoDesc) => {

@@ -37,12 +37,12 @@ export const profile = {
 };
 
 export type NavItem =
-  | { to: "/" | "/a-propos" | "/projets" | "/blog" | "/contact"; label: string }
+  | { to: "/" | "/a-propos" | "/services" | "/projets" | "/blog" | "/contact"; label: string }
   | { href: string; label: string };
 
 export const nav: NavItem[] = [
   { to: "/", label: "Accueil" },
-  { href: "#services", label: "Services" },
+  { to: "/services", label: "Services" },
   { to: "/projets", label: "Réalisations" },
   { to: "/blog", label: "Blog" },
   { to: "/a-propos", label: "À propos" },

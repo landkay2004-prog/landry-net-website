@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUp, Github, Linkedin, Mail, MapPin, Phone, Youtube } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { profile } from "@/content/portfolio";
 
 const LOGO_URL = "/landry-net-logo.jpg";
@@ -36,7 +37,7 @@ export function SiteFooter() {
             <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-primary-glow">Navigation</p>
             <ul className="space-y-2.5 text-sm">
               <li><Link to="/" className="text-ink-foreground/75 transition-colors hover:text-ink-foreground">Accueil</Link></li>
-              <li><Link to="/" hash="services" className="text-ink-foreground/75 transition-colors hover:text-ink-foreground">Nos services</Link></li>
+              <li><Link to="/services" className="text-ink-foreground/75 transition-colors hover:text-ink-foreground">Nos services</Link></li>
               <li><Link to="/projets" className="text-ink-foreground/75 transition-colors hover:text-ink-foreground">Réalisations</Link></li>
               <li><Link to="/blog" className="text-ink-foreground/75 transition-colors hover:text-ink-foreground">Blog &amp; Ressources</Link></li>
               <li><Link to="/a-propos" className="text-ink-foreground/75 transition-colors hover:text-ink-foreground">À propos</Link></li>
@@ -81,13 +82,13 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-ink-foreground/10 pt-6 text-xs text-ink-foreground/65 sm:flex-row">
           <p>© {new Date().getFullYear()} Landry Net. Tous droits réservés · {profile.location}</p>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={scrollToTop}
             className="inline-flex items-center gap-1.5 rounded-full border border-ink-foreground/15 bg-ink-foreground/5 px-3.5 py-1.5 text-ink-foreground/80 transition hover:border-primary-glow hover:text-ink-foreground"
           >
             <ArrowUp size={13} /> Haut de page
-          </button>
+          </Button>
         </div>
       </div>
     </footer>

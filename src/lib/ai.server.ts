@@ -85,7 +85,7 @@ export async function saveAiConfig(
   const { error } = await supabaseAdmin.from("app_settings").upsert(
     {
       key: "ai_config",
-      value: updated,
+      value: { ...updated },
       updated_at: new Date().toISOString(),
     },
     { onConflict: "key" },
@@ -99,14 +99,14 @@ export async function saveAiConfig(
     action: "ai.config_update",
     target: "ai_config",
     result: "success",
-    userId: context?.userId,
-    userEmail: context?.userEmail,
+    ...(context?.userId !== undefined ? { userId: context?.userId } : {}),
+    ...(context?.userEmail !== undefined ? { userEmail: context?.userEmail } : {}),
     details: {
       model: updated.model,
       daily_request_limit: updated.daily_request_limit,
       allow_contact_messages: updated.allow_contact_messages,
     },
-    requestHeaders: context?.headers,
+    ...(context?.headers !== undefined ? { requestHeaders: context?.headers } : {}),
   });
 
   return updated;
@@ -280,10 +280,10 @@ export async function executeAiGeneration(options: GenerateTextOptions): Promise
       action: "ai.quota_exceeded",
       target: "gemini",
       result: "failure",
-      userId: options.userId,
-      userEmail: options.userEmail,
+      ...(options.userId !== undefined ? { userId: options.userId } : {}),
+      ...(options.userEmail !== undefined ? { userEmail: options.userEmail } : {}),
       details: { count: usage.request_count, limit: config.daily_request_limit },
-      requestHeaders: options.requestHeaders,
+      ...(options.requestHeaders !== undefined ? { requestHeaders: options.requestHeaders } : {}),
     });
     throw new Error(
       `Plafond quotidien de requêtes IA atteint (${config.daily_request_limit} requêtes/jour). Réessayez demain ou augmentez le plafond dans Paramètres.`,
@@ -381,10 +381,10 @@ export async function executeAiGeneration(options: GenerateTextOptions): Promise
       action: status === 429 ? "ai.quota_exceeded" : "ai.error",
       target: selectedModel,
       result: "failure",
-      userId: options.userId,
-      userEmail: options.userEmail,
+      ...(options.userId !== undefined ? { userId: options.userId } : {}),
+      ...(options.userEmail !== undefined ? { userEmail: options.userEmail } : {}),
       details: { status, reason: lastErrorMessage },
-      requestHeaders: options.requestHeaders,
+      ...(options.requestHeaders !== undefined ? { requestHeaders: options.requestHeaders } : {}),
     });
 
     if (!finalRes) {
@@ -433,14 +433,14 @@ export async function executeAiGeneration(options: GenerateTextOptions): Promise
     action: "ai.generate",
     target: selectedModel,
     result: "success",
-    userId: options.userId,
-    userEmail: options.userEmail,
+    ...(options.userId !== undefined ? { userId: options.userId } : {}),
+    ...(options.userEmail !== undefined ? { userEmail: options.userEmail } : {}),
     details: {
       prompt_length: cleanPrompt.length,
       response_length: outputText.length,
       tokens: tokensUsed,
     },
-    requestHeaders: options.requestHeaders,
+    ...(options.requestHeaders !== undefined ? { requestHeaders: options.requestHeaders } : {}),
   });
 
   return {

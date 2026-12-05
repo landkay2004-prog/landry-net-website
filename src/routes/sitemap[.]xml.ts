@@ -50,7 +50,7 @@ function collectImageUrls(values: unknown[], baseUrl: string): string[] {
   const visit = (value: unknown, key = "") => {
     if (typeof value === "string") {
       if (imageField.test(key)) addUrl(value);
-      for (const match of value.matchAll(/<img\b[^>]*\bsrc\s*=\s*[\"']([^\"']+)[\"']/gi)) addUrl(match[1]);
+      for (const match of value.matchAll(/<img\b[^>]*\bsrc\s*=\s*[\"']([^\"']+)[\"']/gi)) addUrl(match[1] || "");
       for (const match of value.matchAll(/(?:https?:\/\/|\/)[^\s\"'<>]+?\.(?:avif|gif|jpe?g|png|svg|webp)(?:\?[^\s\"'<>]*)?/gi)) addUrl(match[0]);
       return;
     }
@@ -72,7 +72,7 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async ({ request }) => {
         const baseUrl = getBaseUrl(request);
-        const today = new Date().toISOString().split("T")[0];
+        const today = new Date().toISOString().slice(0, 10);
         let publishedProjects: Array<{ slug: string; lastmod: string; images: string[] }> = [];
         let publishedBlogPosts: Array<{ slug: string; lastmod: string; images: string[] }> = [];
 
@@ -105,7 +105,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             } else {
               publishedProjects = (projects ?? []).map((project) => ({
                 slug: project.slug,
-                lastmod: (project.updated_at || project.created_at || today).split("T")[0],
+                lastmod: (project.updated_at || project.created_at || today).slice(0, 10),
                 images: collectImageUrls([project.image_url, project.content], baseUrl),
               }));
             }
@@ -115,7 +115,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             } else {
               publishedBlogPosts = (posts ?? []).map((post) => ({
                 slug: post.slug,
-                lastmod: (post.updated_at || post.published_at || post.created_at || today).split("T")[0],
+                lastmod: (post.updated_at || post.published_at || post.created_at || today).slice(0, 10),
                 images: collectImageUrls([post.cover_url, post.content], baseUrl),
               }));
             }
@@ -127,6 +127,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         const pages: SitemapPage[] = [
           { loc: `${baseUrl}/`, lastmod: today, priority: "1.0", changefreq: "weekly", images: [`${baseUrl}/landry-a-propos.webp`] },
           { loc: `${baseUrl}/projets`, lastmod: today, priority: "0.9", changefreq: "weekly" },
+          { loc: `${baseUrl}/services`, lastmod: today, priority: "0.9", changefreq: "monthly" },
+          { loc: `${baseUrl}/contact`, lastmod: today, priority: "0.8", changefreq: "monthly" },
           { loc: `${baseUrl}/blog`, lastmod: today, priority: "0.9", changefreq: "weekly" },
           { loc: `${baseUrl}/a-propos`, lastmod: today, priority: "0.8", changefreq: "monthly", images: [`${baseUrl}/landry-a-propos.webp`] },
           ...publishedProjects.map((project): SitemapPage => ({

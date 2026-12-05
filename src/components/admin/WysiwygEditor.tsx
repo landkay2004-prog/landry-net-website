@@ -200,7 +200,7 @@ export function WysiwygEditor({
     const current = editor.getHTML();
     if (initialHtml !== current) {
       isUpdatingFromPropRef.current = true;
-      editor.commands.setContent(initialHtml, false);
+      editor.commands.setContent(initialHtml, { emitUpdate: false });
       isUpdatingFromPropRef.current = false;
     }
   }, [editor, initialHtml]);

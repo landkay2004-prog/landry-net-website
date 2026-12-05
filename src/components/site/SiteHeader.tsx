@@ -111,7 +111,7 @@ export function SiteHeader() {
             </Button>
           </span>
 
-          <button
+          <Button variant="outline" size="icon"
             ref={buttonRef}
             type="button"
             className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-accent md:hidden"
@@ -120,7 +120,7 @@ export function SiteHeader() {
             onClick={() => setOpen((prev) => !prev)}
           >
             {open ? <X size={20} /> : <Menu size={20} />}
-          </button>
+          </Button>
         </div>
       </div>
 

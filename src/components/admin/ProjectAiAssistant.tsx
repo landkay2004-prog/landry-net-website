@@ -97,8 +97,8 @@ function parseAiResponse(text: string) {
   const sectionPattern = /\[SECTION:\s*([^\]]+)\]\s*([\s\S]*?)(?=\[SECTION:|$)/gi;
   let match;
   while ((match = sectionPattern.exec(text)) !== null) {
-    const title = match[1].trim().replace(/^#{1,6}\s*|\*\*|\*\*/g, "");
-    const content = cleanProseText(match[2].trim());
+    const title = (match[1] || "").trim().replace(/^#{1,6}\s*|\*\*|\*\*/g, "");
+    const content = cleanProseText((match[2] || "").trim());
     if (title && content) {
       sections.push({ title, content });
     }
@@ -108,7 +108,7 @@ function parseAiResponse(text: string) {
   let parsedIntro: string | undefined = undefined;
   const introMatch = text.match(/(?:NOUVELLE INTRO|ACCROCHE|PHRASE D['’]ACCROCHE|INTRO)\s*[:]\s*([^\n]+(?:\n[^\n]+)?)/i);
   if (introMatch) {
-    parsedIntro = cleanProseText(introMatch[1].trim());
+    parsedIntro = cleanProseText((introMatch[1] || "").trim());
   } else {
     // Si pas de balise explicite, vérifier s'il y a un court texte introductif avant la première [SECTION:
     const firstSectionIdx = text.search(/\[SECTION:/i);
@@ -128,7 +128,7 @@ function parseAiResponse(text: string) {
   let parsedSummary: string | undefined = undefined;
   const summaryMatch = text.match(/(?:NOUVEAU R[EÉ]SUM[EÉ]|R[EÉ]SUM[EÉ]|SUMMARY)\s*[:]\s*([\s\S]*?)(?=\n\n|\[SECTION|$)/i);
   if (summaryMatch) {
-    parsedSummary = cleanProseText(summaryMatch[1].trim().slice(0, 450));
+    parsedSummary = cleanProseText((summaryMatch[1] || "").trim().slice(0, 450));
   } else if (parsedIntro && parsedIntro.length > 30) {
     parsedSummary = parsedIntro.slice(0, 380);
   }
@@ -136,7 +136,7 @@ function parseAiResponse(text: string) {
   // Détection de technologies suggérées
   const techMatch = text.match(/(?:TECHNOLOGIES|STACK)\s*[:]\s*([^\n]+)/i);
   const parsedTechs = techMatch
-    ? techMatch[1]
+    ? (techMatch[1] || "")
         .split(/[,;]/)
         .map((t) => t.trim().replace(/^[-*•\d.)\s]+/, ""))
         .filter((t) => t.length > 1 && t.length < 50)
@@ -304,10 +304,10 @@ DIRECTIVES RÉDACTIONNELLES ET ÉDITORIALES (DIRECTEUR ÉDITORIAL TECHNIQUE) :
         role: "assistant",
         text: replyText,
         timestamp: new Date(),
-        parsedSections: parsed.sections.length > 0 ? parsed.sections : undefined,
-        parsedIntro: parsed.parsedIntro,
-        parsedSummary: parsed.parsedSummary,
-        parsedTechs: parsed.parsedTechs,
+        ...(parsed.sections.length > 0 ? { parsedSections: parsed.sections } : {}),
+        ...(parsed.parsedIntro ? { parsedIntro: parsed.parsedIntro } : {}),
+        ...(parsed.parsedSummary ? { parsedSummary: parsed.parsedSummary } : {}),
+        ...(parsed.parsedTechs ? { parsedTechs: parsed.parsedTechs } : {}),
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
@@ -471,8 +471,8 @@ Réponds uniquement par la liste séparée par des virgules. Sans aucun émoji n
         const introMatch = text.match(/NOUVELLE INTRO\s*[:]\s*([^\n]+(?:\n[^\n]+)?)/i);
         const summaryMatch = text.match(/NOUVEAU RESUME\s*[:]\s*([\s\S]*?)$/i);
         if (introMatch && summaryMatch) {
-          setGenParsedIntro(introMatch[1].trim());
-          setGenParsedSummary(summaryMatch[1].trim().slice(0, 450));
+          setGenParsedIntro((introMatch[1] || "").trim());
+          setGenParsedSummary((summaryMatch[1] || "").trim().slice(0, 450));
         } else {
           setGenParsedSummary(text.slice(0, 400));
         }
@@ -656,7 +656,7 @@ Réponds UNIQUEMENT par un JSON: {"seo_title": "...", "seo_description": "..."}`
                               <Button
                                 type="button"
                                 size="sm"
-                                onClick={() => handleInsertAllSections(m.parsedSections!, true, false)}
+                                onClick={() => handleInsertAllSections((m.parsedSections || []), true, false)}
                                 className="h-7.5 px-3 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg shadow-2xs w-full sm:w-auto"
                               >
                                 <Sparkles size={13} />
@@ -796,7 +796,7 @@ Réponds UNIQUEMENT par un JSON: {"seo_title": "...", "seo_description": "..."}`
                               size="sm"
                               variant="outline"
                               onClick={() => {
-                                onApplyTechnologies(Array.from(new Set([...projectData.technologies, ...m.parsedTechs!])));
+                                onApplyTechnologies(Array.from(new Set([...projectData.technologies, ...(m.parsedTechs || [])])));
                                 toast.success("Technologies ajoutées !");
                               }}
                               className="h-7 text-xs font-semibold gap-1.5 border-primary/40 text-primary hover:bg-primary/10 rounded-lg shrink-0"
@@ -996,7 +996,7 @@ Réponds UNIQUEMENT par un JSON: {"seo_title": "...", "seo_description": "..."}`
                     {genParsedBlocks.map((b, i) => (
                       <div key={i} className="p-2 rounded-xl bg-background border border-border/60">
                         <span className="font-bold text-foreground">
-                          {b.type === "heading" ? b.text : nodeText(b.doc).slice(0, 100) + "..."}
+                          {b.type === "heading" ? b.text : "doc" in b ? nodeText(b.doc).slice(0, 100) + "..." : b.type}
                         </span>
                       </div>
                     ))}

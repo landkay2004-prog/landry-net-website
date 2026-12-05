@@ -145,7 +145,7 @@ export function MediaLibraryDialog({
     onInsert({
       url,
       alt: altText.trim() || "Illustration du projet",
-      caption: caption.trim() || undefined,
+      ...(caption.trim() ? { caption: caption.trim() } : {}),
       align,
     });
 

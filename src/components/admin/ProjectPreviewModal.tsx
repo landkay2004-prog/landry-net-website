@@ -34,7 +34,7 @@ export function ProjectPreviewModal({
   const coverUrl = useMemo(() => {
     if (settings.image_url?.trim()) return settings.image_url.trim();
     const match = htmlContent.match(/<img[^>]+src=["']([^"']+)["']/i);
-    return match ? match[1].trim() : "";
+    return match?.[1]?.trim() || "";
   }, [settings.image_url, htmlContent]);
 
   // Déduplication stricte : si l'affiche est présentée en haut à sa manière,

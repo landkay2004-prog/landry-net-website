@@ -26,7 +26,7 @@ const fieldBase =
   "w-full rounded-xl border border-input bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary sm:px-4 sm:py-3 sm:text-base";
 
 async function sendMessage(data: z.infer<typeof schema>) {
-  const response = await fetch("/api/contact", {
+  const response = await fetch("/api/public/contact", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -112,7 +112,7 @@ export function ContactForm({ darkSurface = false }: { darkSurface?: boolean }) 
           {errors.message && <p className="mt-1 text-xs font-medium text-destructive">{errors.message}</p>}
         </div>
 
-        <button
+        <Button
           type="submit"
           disabled={status === "sending"}
           aria-busy={status === "sending"}
@@ -123,7 +123,7 @@ export function ContactForm({ darkSurface = false }: { darkSurface?: boolean }) 
           ) : (
             <><Send size={16} /><span>Envoyer ma demande</span></>
           )}
-        </button>
+        </Button>
 
         <div aria-live="polite">
           {status === "failed" && (
