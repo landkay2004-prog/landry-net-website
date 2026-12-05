@@ -1,13 +1,10 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { logAudit } from "./audit.server";
 import {
-  newId,
   slugify,
   starterTemplate,
   sectionTextToRichBlocks,
   type Block,
-  type HeadingBlock,
-  type ParagraphBlock,
   type RichDoc,
   type RichNode,
 } from "./blocks";
@@ -339,24 +336,28 @@ export async function processAiActionBlock(
     return { cleanedText };
   }
 
-  const actionType = match[1].toLowerCase();
-  const rawJson = match[2].trim().replace(/^```|```$/g, "").trim();
+  // With noUncheckedIndexedAccess, regex capture groups are possibly undefined.
+  const actionType = match[1]?.toLowerCase();
+  const rawJson = match[2]?.trim().replace(/^```|```$/g, "").trim();
+  if (!actionType || !rawJson) {
+    return { cleanedText };
+  }
 
   try {
-    const parsed = JSON.parse(rawJson);
+    const parsed: unknown = JSON.parse(rawJson);
 
     if (actionType === "create_project_draft") {
-      const result = await executeCreateProjectDraft(parsed, context);
+      const result = await executeCreateProjectDraft(parsed as ProjectDraftInput, context);
       return { cleanedText, actionExecuted: result };
     }
 
     if (actionType === "create_experience") {
-      const result = await executeCreateExperience(parsed, context);
+      const result = await executeCreateExperience(parsed as ExperienceInput, context);
       return { cleanedText, actionExecuted: result };
     }
 
     if (actionType === "create_certification") {
-      const result = await executeCreateCertification(parsed, context);
+      const result = await executeCreateCertification(parsed as CertificationInput, context);
       return { cleanedText, actionExecuted: result };
     }
   } catch (err) {
