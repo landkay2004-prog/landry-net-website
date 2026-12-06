@@ -53,9 +53,11 @@ export function formatHtml(html: string, options: FormatHtmlOptions = {}): strin
     const match = tagStr.match(/^<([a-zA-Z0-9\-]+)([\s\S]*?)(\/?)>$/);
     if (!match) return currentIndent + tagStr;
 
-    const [, tagName, attrsStr, selfSlash] = match;
+    const [, rawTagName, rawAttrsStr = "", selfSlash] = match;
+    if (!rawTagName) return currentIndent + tagStr;
+    const tagName = rawTagName;
     const isSelfClosing = Boolean(selfSlash) || VOID_ELEMENTS.has(tagName.toLowerCase());
-    const trimmedAttrs = attrsStr.trim();
+    const trimmedAttrs = rawAttrsStr.trim();
 
     if (!trimmedAttrs) {
       const close = isSelfClosing ? " />" : ">";
@@ -104,7 +106,7 @@ export function formatHtml(html: string, options: FormatHtmlOptions = {}): strin
       const isClosing = tag.startsWith("</");
       const isSelfClosing = tag.endsWith("/>");
       const tagMatch = tag.match(/<\/?([a-zA-Z0-9\-]+)/);
-      const tagName = tagMatch ? tagMatch[1].toLowerCase() : "";
+      const tagName = tagMatch?.[1]?.toLowerCase() ?? "";
 
       if (isClosing) {
         tokens.push({ type: "close", raw: tag, tagName });
@@ -123,16 +125,20 @@ export function formatHtml(html: string, options: FormatHtmlOptions = {}): strin
 
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
+    if (!token) continue;
     const isBlock = BLOCK_ELEMENTS.has(token.tagName);
 
     if (token.type === "placeholder") {
       const matchIdx = token.raw.match(/___PRE_PLACEHOLDER_(\d+)___/);
-      if (matchIdx) {
-        const originalPre = prePlaceholders[parseInt(matchIdx[1], 10)];
-        if (depth === 0 && lines.length > 0 && lines[lines.length - 1] !== "") {
-          lines.push("");
+      const placeholderIndex = matchIdx?.[1];
+      if (placeholderIndex !== undefined) {
+        const originalPre = prePlaceholders[Number.parseInt(placeholderIndex, 10)];
+        if (originalPre !== undefined) {
+          if (depth === 0 && lines.length > 0 && lines[lines.length - 1] !== "") {
+            lines.push("");
+          }
+          lines.push(originalPre);
         }
-        lines.push(originalPre);
       }
       continue;
     }
@@ -144,20 +150,22 @@ export function formatHtml(html: string, options: FormatHtmlOptions = {}): strin
       let hasBlockChild = false;
 
       while (j < tokens.length) {
-        if (tokens[j].type === "close" && tokens[j].tagName === token.tagName) {
+        const nextToken = tokens[j];
+        if (!nextToken) break;
+        if (nextToken.type === "close" && nextToken.tagName === token.tagName) {
           break;
         }
-        if (BLOCK_ELEMENTS.has(tokens[j].tagName) || tokens[j].tagName === "img" || tokens[j].tagName === "hr" || tokens[j].type === "placeholder") {
+        if (BLOCK_ELEMENTS.has(nextToken.tagName) || nextToken.tagName === "img" || nextToken.tagName === "hr" || nextToken.type === "placeholder") {
           hasBlockChild = true;
           break;
         }
-        inlineHtml += tokens[j].raw;
+        inlineHtml += nextToken.raw;
         j++;
       }
 
       const currentIndent = indentStr.repeat(depth);
 
-      if (!hasBlockChild && j < tokens.length && tokens[j].type === "close" && tokens[j].tagName === token.tagName) {
+      if (!hasBlockChild && j < tokens.length && tokens[j]?.type === "close" && tokens[j]?.tagName === token.tagName) {
         const cleanContent = inlineHtml.replace(/\s+/g, " ").trim();
         const shortSingleLine = `${currentIndent}<${token.tagName}>${cleanContent}</${token.tagName}>`;
 

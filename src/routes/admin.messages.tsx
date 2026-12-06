@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { adminMessagesQuery, type ContactMessageRow } from "@/lib/admin-data";
 import { supabase } from "@/integrations/supabase/client";
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { adminApi } from "@/lib/admin-api-client";
 
 export const Route = createFileRoute("/admin/messages")({
@@ -47,8 +48,8 @@ export function AdminMessagesPage() {
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: "read" | "replied" | "unread" }) => {
-      const updateData: Record<string, unknown> = { status };
-      if (status === "replied") updateData.replied_at = new Date().toISOString();
+      const updateData: TablesUpdate<"contact_messages"> = { status };
+      if (status === "replied") updateData["replied_at"] = new Date().toISOString();
       const { error } = await supabase.from("contact_messages").update(updateData).eq("id", id);
       if (error) throw error;
     },

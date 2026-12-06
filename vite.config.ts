@@ -20,7 +20,7 @@ export default defineConfig({
     // devtools for preview/development; this guard prevents its EventClient/setInterval
     // code from being evaluated by the Cloudflare Worker global scope.
     define: {
-      "import.meta.env.DEV": JSON.stringify(process.env.NODE_ENV !== "production"),
+      "import.meta.env.DEV": JSON.stringify(process.env["NODE_ENV"] !== "production"),
     },
   },
 });

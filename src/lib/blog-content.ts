@@ -27,7 +27,7 @@ export function normalizeBlogContent(raw: unknown): NormalizedBlogContent {
 export function extractFirstImageFromHtml(html: string): string | null {
   if (!html) return null;
   const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
-  return match ? match[1] : null;
+  return match?.[1] ?? null;
 }
 
 /** Retire du corps les occurrences de l'image déjà affichée comme couverture. */

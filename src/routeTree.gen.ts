@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AProposRouteImport } from './routes/a-propos'
+import { Route as AccesRefuseRouteImport } from './routes/acces-refuse'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BlogRouteImport } from './routes/blog'
+import { Route as ConnexionRequiseRouteImport } from './routes/connexion-requise'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ProjetsRouteImport } from './routes/projets'
 import { Route as ServicesRouteImport } from './routes/services'
@@ -63,6 +65,11 @@ const AProposRoute = AProposRouteImport.update({
   path: '/a-propos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccesRefuseRoute = AccesRefuseRouteImport.update({
+  id: '/acces-refuse',
+  path: '/acces-refuse',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -71,6 +78,11 @@ const AdminRoute = AdminRouteImport.update({
 const BlogRoute = BlogRouteImport.update({
   id: '/blog',
   path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnexionRequiseRoute = ConnexionRequiseRouteImport.update({
+  id: '/connexion-requise',
+  path: '/connexion-requise',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -273,8 +285,10 @@ const ApiPublicProjectImagesSplatRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
+  '/acces-refuse': typeof AccesRefuseRoute
   '/admin': typeof AdminRouteWithChildren
   '/blog': typeof BlogRouteWithChildren
+  '/connexion-requise': typeof ConnexionRequiseRoute
   '/contact': typeof ContactRoute
   '/projets': typeof ProjetsRouteWithChildren
   '/services': typeof ServicesRoute
@@ -318,6 +332,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
+  '/acces-refuse': typeof AccesRefuseRoute
+  '/connexion-requise': typeof ConnexionRequiseRoute
   '/contact': typeof ContactRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -361,8 +377,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
+  '/acces-refuse': typeof AccesRefuseRoute
   '/admin': typeof AdminRouteWithChildren
   '/blog': typeof BlogRouteWithChildren
+  '/connexion-requise': typeof ConnexionRequiseRoute
   '/contact': typeof ContactRoute
   '/projets': typeof ProjetsRouteWithChildren
   '/services': typeof ServicesRoute
@@ -408,8 +426,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/a-propos'
+    | '/acces-refuse'
     | '/admin'
     | '/blog'
+    | '/connexion-requise'
     | '/contact'
     | '/projets'
     | '/services'
@@ -453,6 +473,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/a-propos'
+    | '/acces-refuse'
+    | '/connexion-requise'
     | '/contact'
     | '/services'
     | '/sitemap.xml'
@@ -495,8 +517,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/a-propos'
+    | '/acces-refuse'
     | '/admin'
     | '/blog'
+    | '/connexion-requise'
     | '/contact'
     | '/projets'
     | '/services'
@@ -541,8 +565,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AProposRoute: typeof AProposRoute
+  AccesRefuseRoute: typeof AccesRefuseRoute
   AdminRoute: typeof AdminRouteWithChildren
   BlogRoute: typeof BlogRouteWithChildren
+  ConnexionRequiseRoute: typeof ConnexionRequiseRoute
   ContactRoute: typeof ContactRoute
   ProjetsRoute: typeof ProjetsRouteWithChildren
   ServicesRoute: typeof ServicesRoute
@@ -577,6 +603,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AProposRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/acces-refuse': {
+      id: '/acces-refuse'
+      path: '/acces-refuse'
+      fullPath: '/acces-refuse'
+      preLoaderRoute: typeof AccesRefuseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -589,6 +622,13 @@ declare module '@tanstack/react-router' {
       path: '/blog'
       fullPath: '/blog'
       preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connexion-requise': {
+      id: '/connexion-requise'
+      path: '/connexion-requise'
+      fullPath: '/connexion-requise'
+      preLoaderRoute: typeof ConnexionRequiseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -941,8 +981,10 @@ const ProjetsRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AProposRoute: AProposRoute,
+  AccesRefuseRoute: AccesRefuseRoute,
   AdminRoute: AdminRouteWithChildren,
   BlogRoute: BlogRouteWithChildren,
+  ConnexionRequiseRoute: ConnexionRequiseRoute,
   ContactRoute: ContactRoute,
   ProjetsRoute: ProjetsRouteWithChildren,
   ServicesRoute: ServicesRoute,

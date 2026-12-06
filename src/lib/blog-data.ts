@@ -77,5 +77,6 @@ export function estimateReadingTime(html: string): number {
 export async function uploadBlogImage(file: File): Promise<string> {
   validateImage(file);
   const compressed = await compressImageBeforeUpload(file);
-  return uploadToCloudinary(compressed);
+  const uploaded = await uploadToCloudinary(compressed);
+  return uploaded.secure_url;
 }

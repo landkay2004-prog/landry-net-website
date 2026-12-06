@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { adminBlogPostsQuery } from "@/lib/blog-data";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -74,11 +75,11 @@ function AdminBlogIndex() {
   async function handleToggleStatus(id: string, current: string) {
     setTogglingId(id);
     const newStatus = current === "published" ? "draft" : "published";
-    const patch: Record<string, unknown> = {
+    const patch: TablesUpdate<"blog_posts"> = {
       status: newStatus,
       updated_at: new Date().toISOString(),
     };
-    if (newStatus === "published") patch.published_at = new Date().toISOString();
+    if (newStatus === "published") patch["published_at"] = new Date().toISOString();
 
     const { error } = await supabase.from("blog_posts").update(patch).eq("id", id);
     setTogglingId(null);

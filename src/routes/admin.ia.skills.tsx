@@ -94,10 +94,17 @@ function SkillFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return toast.error("Le titre est requis.");
-    if (!content.trim()) return toast.error("Le prompt système est requis.");
+    if (!title.trim()) {
+      toast.error("Le titre est requis.");
+      return;
+    }
+    if (!content.trim()) {
+      toast.error("Le prompt système est requis.");
+      return;
+    }
     if (isNew && (!slug.trim() || !SLUG_REGEX.test(slug))) {
-      return toast.error("Le slug ne doit contenir que des lettres minuscules, chiffres et tirets.");
+      toast.error("Le slug ne doit contenir que des lettres minuscules, chiffres et tirets.");
+      return;
     }
 
     try {

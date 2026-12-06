@@ -2,7 +2,7 @@ import { createClient, type User } from "@supabase/supabase-js";
 
 export type AdminAuthResult =
   | { authorized: true; user: User }
-  | { authorized: false; status: 401 | 403; error: string };
+  | { authorized: false; status: 401 | 403 | 500; error: string };
 
 /**
  * Vérifie l'authentification et le rôle administrateur côté serveur pour une requête API.

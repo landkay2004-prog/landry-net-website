@@ -2,8 +2,8 @@ import { getSecret } from "./secrets.server";
 
 export interface TelegramSendResult {
   ok: boolean;
-  messageId?: number;
-  error?: string;
+  messageId?: number | undefined;
+  error?: string | undefined;
 }
 
 /**

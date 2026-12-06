@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { Json } from "@/integrations/supabase/types";
 
 export type AuditAction =
   | "secret.create"
@@ -20,10 +21,10 @@ export interface LogAuditParams {
   action: AuditAction | string;
   target: string;
   result: "success" | "failure";
-  userId?: string | null;
-  userEmail?: string | null;
-  details?: Record<string, unknown>;
-  requestHeaders?: Headers | null;
+  userId?: string | null | undefined;
+  userEmail?: string | null | undefined;
+  details?: Record<string, unknown> | undefined;
+  requestHeaders?: Headers | null | undefined;
 }
 
 /** Masque une adresse IP pour respecter la vie privée (tronquée). */
@@ -121,7 +122,7 @@ export async function logAudit(params: LogAuditParams): Promise<void> {
       action: params.action,
       target: params.target,
       result: params.result,
-      details: sanitizeLogDetails(params.details),
+      details: sanitizeLogDetails(params.details) as NonNullable<Json>,
       approx_country: country,
       approx_device: extractDevice(ua),
       ip_masked: maskIp(rawIp),

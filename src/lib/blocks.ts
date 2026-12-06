@@ -163,7 +163,7 @@ export function sectionTextToRichBlocks(title: string, rawContent: string): Bloc
     if (codeMatch) {
       const cBlock = createBlock("code") as CodeBlock;
       cBlock.language = codeMatch[1] || "";
-      cBlock.code = codeMatch[2].trim();
+      cBlock.code = codeMatch[2]?.trim() ?? "";
       blocks.push(cBlock);
       continue;
     }
@@ -172,7 +172,7 @@ export function sectionTextToRichBlocks(title: string, rawContent: string): Bloc
     const listTagMatch = chunk.match(/^\[LISTE(?:\s*[:]\s*(check|bullet|tags))?\]\s*([\s\S]*)$/i);
     if (listTagMatch) {
       const style = (listTagMatch[1]?.toLowerCase() as "check" | "bullet" | "tags") || "bullet";
-      const items = listTagMatch[2]
+      const items = (listTagMatch[2] ?? "")
         .split("\n")
         .map((l) => l.replace(/^[-*•\d.)\s]+/, "").trim())
         .filter(Boolean);

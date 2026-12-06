@@ -50,7 +50,7 @@ export async function getSkillBySlug(slug: string): Promise<AiSkill | null> {
 /** Crée un nouveau skill */
 export async function createSkill(
   input: { slug: string; title: string; description: string; content: string },
-  context?: { userId?: string; userEmail?: string; headers?: Headers },
+  context?: { userId?: string | undefined; userEmail?: string | undefined; headers?: Headers | undefined },
 ): Promise<AiSkill> {
   // Validation slug
   const slug = input.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-");
@@ -106,8 +106,8 @@ export async function createSkill(
 /** Met à jour un skill existant (pas les skills système) */
 export async function updateSkill(
   id: string,
-  input: { title?: string; description?: string; content?: string; is_active?: boolean },
-  context?: { userId?: string; userEmail?: string; headers?: Headers },
+  input: { title?: string | undefined; description?: string | undefined; content?: string | undefined; is_active?: boolean | undefined },
+  context?: { userId?: string | undefined; userEmail?: string | undefined; headers?: Headers | undefined },
 ): Promise<AiSkill> {
   // Vérifier que le skill existe et n'est pas système
   const { data: existing } = await supabaseAdmin
@@ -179,7 +179,7 @@ export async function updateSkill(
 /** Supprime un skill (impossible pour les skills système) */
 export async function deleteSkill(
   id: string,
-  context?: { userId?: string; userEmail?: string; headers?: Headers },
+  context?: { userId?: string | undefined; userEmail?: string | undefined; headers?: Headers | undefined },
 ): Promise<void> {
   const { data: existing } = await supabaseAdmin
     .from("ai_skills")

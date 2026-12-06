@@ -36,8 +36,10 @@ export function parseMasterKey(keyInput?: string | null): Buffer {
         const raw = fs.readFileSync(envPath, "utf-8");
         for (const line of raw.split("\n")) {
           const match = line.match(/^([^#=]+)=(.*)$/);
-          if (match && match[1].trim() === "APP_ENCRYPTION_KEY") {
-            key = match[2].trim().replace(/^["']|["']$/g, "");
+          const name = match?.[1]?.trim();
+          const value = match?.[2];
+          if (name === "APP_ENCRYPTION_KEY" && value !== undefined) {
+            key = value.trim().replace(/^["']|["']$/g, "");
             process.env["APP_ENCRYPTION_KEY"] = key;
             break;
           }
@@ -226,9 +228,9 @@ export async function saveSecret(params: {
   name: string;
   label: string;
   value: string;
-  userId?: string | null;
-  userEmail?: string | null;
-  requestHeaders?: Headers | null;
+  userId?: string | null | undefined;
+  userEmail?: string | null | undefined;
+  requestHeaders?: Headers | null | undefined;
 }): Promise<{ ok: true; last4: string }> {
   const cleanName = params.name.trim().toLowerCase();
   const cleanLabel = params.label.trim();
@@ -298,9 +300,9 @@ export async function saveSecret(params: {
  */
 export async function deleteSecret(params: {
   name: string;
-  userId?: string | null;
-  userEmail?: string | null;
-  requestHeaders?: Headers | null;
+  userId?: string | null | undefined;
+  userEmail?: string | null | undefined;
+  requestHeaders?: Headers | null | undefined;
 }): Promise<{ ok: boolean }> {
   const cleanName = params.name.trim().toLowerCase();
 
@@ -335,9 +337,9 @@ export async function deleteSecret(params: {
  */
 export async function testSecretDecryption(params: {
   name: string;
-  userId?: string | null;
-  userEmail?: string | null;
-  requestHeaders?: Headers | null;
+  userId?: string | null | undefined;
+  userEmail?: string | null | undefined;
+  requestHeaders?: Headers | null | undefined;
 }): Promise<{ ok: boolean; message: string; last4?: string }> {
   const cleanName = params.name.trim().toLowerCase();
 
@@ -409,9 +411,9 @@ export async function testSecretDecryption(params: {
 export async function rotateMasterKey(params: {
   oldKey: string;
   newKey: string;
-  userId?: string | null;
-  userEmail?: string | null;
-  requestHeaders?: Headers | null;
+  userId?: string | null | undefined;
+  userEmail?: string | null | undefined;
+  requestHeaders?: Headers | null | undefined;
 }): Promise<{ ok: boolean; count: number }> {
   // Valide les deux clés
   parseMasterKey(params.oldKey);

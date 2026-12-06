@@ -50,35 +50,36 @@ interface ChatMessage {
 
 function extractDraftDataFromText(text: string) {
   const titleMatch = text.match(/(?:Titre\s*(?:du projet)?\s*[:]\s*["«']?([^"»'\n]+)["»']?)|(?:^#+\s+(.+)$)/m);
-  const rawTitle = titleMatch ? (titleMatch[1] || titleMatch[2]) : "Nouveau projet brouillon";
+  const rawTitle = titleMatch?.[1] || titleMatch?.[2] || "Nouveau projet brouillon";
   const title = rawTitle.trim().replace(/^["'«]+|["'»]+$/g, "");
 
   const techMatch = text.match(/(?:Technologies|Stack)\s*[:]\s*([^\n]+)/i);
-  const technologies = techMatch
-    ? techMatch[1]
+  const techValue = techMatch?.[1];
+  const technologies = techValue
+    ? techValue
         .split(/[,;]/)
         .map((t) => t.trim())
         .filter((t) => t.length > 1 && t.length < 50)
     : [];
 
   const introMatch = text.match(/(?:Introduction|Intro)\s*[:]\s*([\s\S]*?)(?=\n\n|\[SECTION|$)/i);
-  const intro = introMatch ? introMatch[1].trim() : "";
+  const intro = introMatch?.[1]?.trim() ?? "";
 
   const summaryMatch = text.match(/(?:Résumé|Summary)\s*[:]\s*([\s\S]*?)(?=\n\n|\[SECTION|$)/i);
-  const summary = summaryMatch ? summaryMatch[1].trim().slice(0, 450) : "";
+  const summary = summaryMatch?.[1]?.trim().slice(0, 450) ?? "";
 
   // Détection du lien d'accès / démo
   const urlMatch = text.match(/(?:Lien(?:\s*d['’]accès|\s*externe|\s*du projet)?|URL|Accès|Démo)\s*[:]\s*(https?:\/\/[^\s\n)]+)/i) ||
                    text.match(/(https?:\/\/[^\s\n)]+)/i);
-  const external_url = urlMatch ? urlMatch[1].trim().replace(/[.,;)]+$/, "") : undefined;
+  const external_url = urlMatch?.[1]?.trim().replace(/[.,;)]+$/, "") || undefined;
 
   const sections: Array<{ title: string; content: string }> = [];
   const pattern = /\[SECTION:\s*([^\]]+)\]\s*([\s\S]*?)(?=\[SECTION:|$)/gi;
   let match;
   while ((match = pattern.exec(text)) !== null) {
     sections.push({
-      title: match[1].trim(),
-      content: match[2].trim(),
+      title: match[1]?.trim() ?? "Section",
+      content: match[2]?.trim() ?? "",
     });
   }
 
@@ -422,8 +423,8 @@ function AdminAssistantPage() {
     setMessages((prev) => [...prev, userMsg]);
     setIsLoading(true);
 
-    const history = messages.slice(-20).map((m) => ({
-      role: m.role,
+    const history: Array<{ role: "user" | "model"; text: string }> = messages.slice(-20).map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
       text: m.text,
     }));
 
@@ -439,7 +440,7 @@ function AdminAssistantPage() {
         role: "assistant",
         text: result.reply,
         model: result.model,
-        actionExecuted: result.actionExecuted,
+        ...(result.actionExecuted ? { actionExecuted: result.actionExecuted } : {}),
         timestamp: new Date(),
       };
 

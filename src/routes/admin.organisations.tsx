@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { BRANDS_KEY, type PublicBrand } from "@/lib/content.queries";
 import { brands as defaultBrands } from "@/content/portfolio";
 import { uploadToCloudinary, validateImage } from "@/lib/cloudinary";
@@ -33,7 +34,7 @@ function useAdminBrands() {
     queryFn: async (): Promise<PublicBrand[]> => {
       const { data } = await supabase.from("app_settings").select("value").eq("key", BRANDS_KEY).maybeSingle();
       if (data?.value && Array.isArray(data.value) && data.value.length > 0) {
-        return (data.value as PublicBrand[]).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+        return (data.value as unknown as PublicBrand[]).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
       }
       return defaultBrands.map((b, i) => ({
         id: `brand-${i + 1}`,
@@ -81,7 +82,7 @@ function OrganisationsAdminPage() {
   async function persist(newItems: PublicBrand[], successMsg?: string) {
     const { error } = await supabase.from("app_settings").upsert({
       key: BRANDS_KEY,
-      value: newItems,
+      value: newItems as unknown as NonNullable<Json>,
       updated_at: new Date().toISOString(),
     });
     if (error) {
@@ -102,7 +103,7 @@ function OrganisationsAdminPage() {
       const q = search.toLowerCase();
       items = items.filter((b) => b.name.toLowerCase().includes(q));
     }
-    if (sort === "alpha") {
+    if (sort === "title") {
       items.sort((a, b) => a.name.localeCompare(b.name, "fr"));
     } else if (sort === "recent") {
       items.reverse();
@@ -260,8 +261,8 @@ function OrganisationsAdminPage() {
                       onClick={(e) => e.stopPropagation()}
                       className="cursor-grab active:cursor-grabbing text-muted-foreground/60 hover:text-foreground shrink-0"
                     >
-                      <span {...handle} className="grid h-8 w-8 place-items-center rounded-lg">
-                        <GripVertical size={16} />
+                      <span className="grid h-8 w-8 place-items-center rounded-lg">
+                        {handle}
                       </span>
                     </div>
                   )}

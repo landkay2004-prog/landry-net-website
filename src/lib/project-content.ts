@@ -4,9 +4,9 @@ import type { Block, HeadingBlock, MediaBlock, RichDoc, RichNode } from "./block
 export interface ProjectGalleryItem {
   id: string;
   url: string;
-  alt?: string;
-  title?: string;
-  caption?: string;
+  alt?: string | undefined;
+  title?: string | undefined;
+  caption?: string | undefined;
 }
 
 export interface ProjectContentPayload {

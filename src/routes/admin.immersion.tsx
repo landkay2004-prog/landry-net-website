@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { IMMERSION_KEY, type PublicImmersionItem } from "@/lib/content.queries";
 import { uploadToCloudinary, validateImage } from "@/lib/cloudinary";
 import { SortableList } from "@/components/admin/SortableList";
@@ -43,7 +44,7 @@ function useAdminImmersion() {
         .eq("key", IMMERSION_KEY)
         .maybeSingle();
       if (data?.value && Array.isArray(data.value) && data.value.length > 0) {
-        return (data.value as PublicImmersionItem[]).sort(
+        return (data.value as unknown as PublicImmersionItem[]).sort(
           (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
         );
       }
@@ -93,7 +94,7 @@ function ImmersionAdminPage() {
   async function persist(newItems: PublicImmersionItem[], successMsg?: string) {
     const { error } = await supabase.from("app_settings").upsert({
       key: IMMERSION_KEY,
-      value: newItems,
+      value: newItems as unknown as NonNullable<Json>,
       updated_at: new Date().toISOString(),
     });
     if (error) { toast.error("Erreur lors de la sauvegarde."); return false; }

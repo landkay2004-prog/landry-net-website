@@ -74,7 +74,7 @@ export async function getAiConfig(): Promise<AiConfig> {
 /** Met à jour la configuration de l'IA */
 export async function saveAiConfig(
   newConfig: Partial<AiConfig>,
-  context?: { userId?: string; userEmail?: string; headers?: Headers },
+  context?: { userId?: string | undefined; userEmail?: string | undefined; headers?: Headers | undefined },
 ): Promise<AiConfig> {
   const current = await getAiConfig();
   const updated: AiConfig = {
@@ -225,13 +225,13 @@ export async function listGeminiModels(): Promise<AiModelInfo[]> {
 
 export interface GenerateTextOptions {
   prompt: string;
-  systemInstruction?: string;
-  isContactMessage?: boolean;
-  modelOverride?: string;
-  temperature?: number;
-  userId?: string;
-  userEmail?: string;
-  requestHeaders?: Headers;
+  systemInstruction?: string | undefined;
+  isContactMessage?: boolean | undefined;
+  modelOverride?: string | undefined;
+  temperature?: number | undefined;
+  userId?: string | undefined;
+  userEmail?: string | undefined;
+  requestHeaders?: Headers | undefined;
 }
 
 export interface GenerateTextResult {

@@ -136,7 +136,7 @@ async function getNextSortOrder(table: "projects" | "experiences" | "certificati
  */
 export async function executeCreateProjectDraft(
   input: ProjectDraftInput,
-  context?: { userId?: string; userEmail?: string; headers?: Headers },
+  context?: { userId?: string | undefined; userEmail?: string | undefined; headers?: Headers | undefined },
 ): Promise<ActionResult> {
   const title = input.title?.trim();
   if (!title) {
@@ -203,7 +203,7 @@ export async function executeCreateProjectDraft(
 /** Création d'une expérience (publication directe autorisée) */
 export async function executeCreateExperience(
   input: ExperienceInput,
-  context?: { userId?: string; userEmail?: string; headers?: Headers },
+  context?: { userId?: string | undefined; userEmail?: string | undefined; headers?: Headers | undefined },
 ): Promise<ActionResult> {
   const title = input.title?.trim();
   const org = input.organization?.trim();
@@ -260,7 +260,7 @@ export async function executeCreateExperience(
 /** Création d'une certification (publication directe autorisée) */
 export async function executeCreateCertification(
   input: CertificationInput,
-  context?: { userId?: string; userEmail?: string; headers?: Headers },
+  context?: { userId?: string | undefined; userEmail?: string | undefined; headers?: Headers | undefined },
 ): Promise<ActionResult> {
   const title = input.title?.trim();
   const issuer = input.issuer?.trim();
@@ -317,7 +317,7 @@ export async function executeCreateCertification(
  */
 export async function processAiActionBlock(
   text: string,
-  context?: { userId?: string; userEmail?: string; headers?: Headers },
+  context?: { userId?: string | undefined; userEmail?: string | undefined; headers?: Headers | undefined },
 ): Promise<{ cleanedText: string; actionExecuted?: ActionResult }> {
   // Tolère: ```action:..., ``` action-..., ```action_..., espaces avant/après et bloc en fin de chaîne sans fermeture
   const regex = /```\s*action[-:_](create_project_draft|create_experience|create_certification)\s*([\s\S]*?)(?:```|$)/i;

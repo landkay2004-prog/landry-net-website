@@ -142,8 +142,8 @@ export const adminApi = {
     page?: number;
     limit?: number;
     action?: string;
-    dateFrom?: string;
-    dateTo?: string;
+    dateFrom?: string | undefined;
+    dateTo?: string | undefined;
   }): Promise<AuditLogResponse> {
     const headers = await getAuthHeaders();
     const search = new URLSearchParams();

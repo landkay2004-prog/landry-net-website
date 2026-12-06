@@ -21,7 +21,7 @@ const chatSchema = z.object({
   directAction: z
     .object({
       type: z.enum(["create_project_draft", "create_experience", "create_certification"]),
-      data: z.record(z.unknown()),
+      data: z.record(z.string(), z.unknown()),
     })
     .optional(),
 });
